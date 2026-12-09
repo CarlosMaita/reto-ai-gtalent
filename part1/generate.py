@@ -58,9 +58,9 @@ PROMO_SPECS: list[dict[str, str]] = [
 ]
 
 
-def build_prompt(composition: str, brand: str = BRAND_DESCRIPTION) -> str:
+def build_prompt(composition: str) -> str:
     return (
-        f"High-end commercial promotional photography for {brand}. "
+        f"High-end commercial promotional photography for {BRAND_DESCRIPTION}. "
         f"{composition} "
         "Photorealistic, 85mm lens, shallow depth of field, rich textures, "
         "no watermarks, no cluttered text overlays, studio color grading."
@@ -150,12 +150,6 @@ def main() -> None:
         default=Path("part1/output"),
         help="Directorio donde se guardarán las imágenes generadas (default: part1/output).",
     )
-    parser.add_argument(
-        "--brand",
-        type=str,
-        default=BRAND_DESCRIPTION,
-        help="Descripción del producto o marca ficticia para las piezas promocionales.",
-    )
     args = parser.parse_args()
 
     api_token = os.getenv("REPLICATE_API_TOKEN")
@@ -174,7 +168,7 @@ def main() -> None:
     for spec in PROMO_SPECS:
         ratio = spec["ratio"]
         out_file = args.output_dir / spec["filename"]
-        prompt = build_prompt(spec["composition"], brand=args.brand)
+        prompt = build_prompt(spec["composition"])
 
         print(f" -> [{ratio}] {spec['placement']}...")
         try:
