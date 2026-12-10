@@ -197,6 +197,16 @@ class SupportBot:
                     reply_text[i : i + TELEGRAM_MAX_MESSAGE_LEN]
                 )
 
+    async def handle_non_text(
+        self, update: Update, context: ContextTypes.DEFAULT_TYPE
+    ) -> None:
+        if not update.message:
+            return
+        await update.message.reply_text(
+            "Por el momento solo proceso mensajes de texto (no audios, imágenes, videos ni archivos). "
+            "Por favor, escríbeme tu consulta por texto."
+        )
+
 
 def main() -> None:
     load_dotenv()
@@ -236,10 +246,15 @@ def main() -> None:
 
     app = Application.builder().token(telegram_token).build()
     app.add_handler(CommandHandler("start", bot.cmd_start))
-    app.add_handler(CommandHandler("help", bot.cmd_start))
     app.add_handler(CommandHandler("reset", bot.cmd_reset))
     app.add_handler(CommandHandler("fuente", bot.cmd_source))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, bot.handle_message))
+    app.add_handler(
+        MessageHandler(
+            ~filters.TEXT & ~filters.COMMAND & ~filters.StatusUpdate.ALL,
+            bot.handle_non_text,
+        )
+    )
 
     logger.info(
         "Bot de Telegram iniciado con modelo '%s' y tool calling activo. Esperando mensajes...",
